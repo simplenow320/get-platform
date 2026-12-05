@@ -2,7 +2,7 @@
 
 **Build the site. Let your client handle the small changes.**
 
-I've built over 100 platforms for clients. After launch, the small requests never stop. Change a headline. Swap an image. Fix a link. I built **get** so clients can make those edits themselves, without touching code. Now it's open source for every vibe coder who's tired of being the help desk.
+I've built over 100 platforms for my own brands and for clients. After launch, the small requests never stop. Change a headline. Swap an image. Fix a link. I built **get** so clients can make those edits themselves, without touching code. Now it's open source for every vibe coder who's tired of being the help desk.
 
 ## Who it's for
 
