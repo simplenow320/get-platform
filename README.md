@@ -1,5 +1,9 @@
 # get
 
+[![CI](https://github.com/simplenow320/get-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/simplenow320/get-platform/actions/workflows/ci.yml)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](./LICENSE)
+[![Embed script: MIT](https://img.shields.io/badge/embed%20script-MIT-green.svg)](./licenses/MIT.txt)
+
 **Build the site. Let your client handle the small changes.**
 
 I've built over 100 platforms for my own brands and for clients. After launch, the small requests never stop. Change a headline. Swap an image. Fix a link. I built **get** so clients can make those edits themselves, without touching code. Now it's open source for every vibe coder who's tired of being the help desk.
@@ -57,7 +61,7 @@ Leave the Stripe settings empty and billing stays off. Every feature is unlocked
 
 ## Contribute
 
-Bug reports and focused improvements are welcome. Describe issues in plain language, especially anything that makes get harder for a non-technical client. Read [`CONTRIBUTING.md`](./CONTRIBUTING.md) first. Found a security problem? See [`SECURITY.md`](./SECURITY.md).
+Bug reports and focused improvements are welcome. Run `pnpm --filter @workspace/api-server test` before you open a pull request. Describe issues in plain language, especially anything that makes get harder for a non-technical client. Read [`CONTRIBUTING.md`](./CONTRIBUTING.md) first. Found a security problem? See [`SECURITY.md`](./SECURITY.md).
 
 ## License
 

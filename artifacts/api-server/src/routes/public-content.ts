@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db, contentFieldsTable, contentSnapshotsTable, projectsTable } from "@workspace/db";
 import { eq, sql } from "drizzle-orm";
 import { requireProjectKey, type ProjectKeyRequest } from "../middlewares/project-key-auth";
-import { sanitizeContent, sanitizeRichContent } from "../lib/sanitize";
+import { sanitizeContent, sanitizeForFieldType } from "../lib/sanitize";
 import { subscribeContentUpdates } from "../lib/content-events";
 
 const router: IRouter = Router();
@@ -34,7 +34,7 @@ const MAX_PAGE_URL_LEN = 2048;
 /** Choose the right sanitizer for a given field type — richtext keeps a safe
  *  HTML allowlist; everything else gets stripped to plain text. */
 function sanitizeForType(value: string, type: string): string {
-  return type === "richtext" ? sanitizeRichContent(value) : sanitizeContent(value);
+  return sanitizeForFieldType(value, type);
 }
 
 /** Strip a caller-supplied page URL down to scheme://host[:port]/path — drops
@@ -593,7 +593,21 @@ const SCANNER_SCRIPT = /* javascript */ `/*! get embed script | MIT License | Co
   // Apply a single content value to a DOM element, type-aware.
   // Shared by the tagged-element path and the heuristic-fallback path so both
   // use identical injection logic.
+  // Defense in depth: the server already rejects unsafe URLs, but never put
+  // a javascript:/data:/vbscript: URL on the host page even if one slips by.
+  function safeUrl(value) {
+    var v = String(value == null ? '' : value).trim();
+    if (/[\\u0000-\\u001f\\u007f]/.test(v)) return '';
+    var m = /^([a-z][a-z0-9+.-]*):/i.exec(v);
+    if (!m) return v;
+    var p = m[1].toLowerCase();
+    return (p === 'http' || p === 'https' || p === 'mailto' || p === 'tel') ? v : '';
+  }
   function applyToEl(el, type, value) {
+    if (type === 'image' || type === 'url') {
+      value = safeUrl(value);
+      if (!value) return;
+    }
     if (type === 'image') {
       if (el.tagName === 'IMG') {
         el.src = value;

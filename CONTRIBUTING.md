@@ -2,6 +2,8 @@
 
 get helps builders hand routine website edits to their clients. Every change should make that easier for a builder or a non-technical client.
 
+Please read our [Code of Conduct](./CODE_OF_CONDUCT.md).
+
 ## Before you start
 
 - **Small fixes** (typos, clear bugs): open a pull request.
@@ -26,7 +28,7 @@ File uploads use Replit object storage today. Outside Replit, everything except 
 ## Rules for pull requests
 
 1. Keep each pull request focused on one change.
-2. `pnpm run typecheck` must pass.
+2. `pnpm run typecheck` and `pnpm --filter @workspace/api-server test` must pass. CI runs both, plus a build, an end-to-end test and a dependency audit.
 3. Do not weaken security controls (auth, RBAC, CSRF origin checks, SSRF guards, sanitizing). If you think one is wrong, open an issue.
 4. Write user-facing text in plain language. Our clients are not developers.
 5. Sign off every commit with `git commit -s`.
