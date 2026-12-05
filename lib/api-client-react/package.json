@@ -11,5 +11,6 @@
   },
   "peerDependencies": {
     "react": ">=18"
-  }
+  },
+  "license": "AGPL-3.0-only"
 }

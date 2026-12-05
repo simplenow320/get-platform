@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutGrid, FolderOpen, LogOut, Menu } from "lucide-react";
+import { LayoutGrid, FolderOpen, CreditCard, LogOut, Menu } from "lucide-react";
+import { useBillingStatus } from "@/hooks/use-billing";
 import { useLogout } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -18,8 +19,19 @@ const navItems = [
   { icon: FolderOpen, label: "Projects", href: "/app/projects" },
 ];
 
+// Shown only when the server has billing turned on (the hosted service), and
+// only to builders. Invited clients own no projects and never pay, so they
+// don't see it.
+const billingNavItem = { icon: CreditCard, label: "Plan & billing", href: "/app/billing" };
+
+function useNavItems() {
+  const { data } = useBillingStatus();
+  const isBuilder = !!data && (data.projectsUsed > 0 || data.plan === "pro" || data.canManage);
+  return data?.billingEnabled && isBuilder ? [...navItems, billingNavItem] : navItems;
+}
+
 function currentSectionLabel(location: string) {
-  const item = navItems.find(
+  const item = [...navItems, billingNavItem].find(
     (n) => location === n.href || location.startsWith(n.href + "/")
   );
   return item?.label ?? "";
@@ -29,6 +41,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const [location] = useLocation();
   const logoutMutation = useLogout();
   const [, setLocation] = useLocation();
+  const items = useNavItems();
 
   const handleLogout = () => {
     logoutMutation.mutate(undefined, {
@@ -70,7 +83,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <nav style={{ flex: 1, padding: "8px 12px" }}>
-        {navItems.map((item) => {
+        {items.map((item) => {
           const isActive =
             location === item.href || location.startsWith(item.href + "/");
           return (

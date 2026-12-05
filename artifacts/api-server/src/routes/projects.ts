@@ -7,6 +7,7 @@ import { requireAuth, requireProjectAccess, AuthRequest } from "../middlewares/a
 import { CreateProjectBody, UpdateProjectBody } from "@workspace/api-zod";
 import { ProjectName, ProjectDescription, parseIdParam } from "../lib/validation";
 import { logAudit } from "../lib/audit";
+import { checkProjectLimit } from "../lib/billing";
 import { z } from "zod";
 
 const router = Router();
@@ -140,6 +141,11 @@ router.post("/", requireAuth, async (req: AuthRequest, res) => {
     res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Validation failed" }); return;  }
 
   const userId = req.userId!;
+
+  // Free plan limit (hosted service only; no-op when billing is off).
+  const limited = await checkProjectLimit(userId);
+  if (limited) { res.status(402).json(limited); return; }
+
   const [project] = await db
     .insert(projectsTable)
     .values({ ownerId: userId, name: parsed.data.name, description: parsed.data.description ?? null })

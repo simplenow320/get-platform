@@ -497,6 +497,11 @@ router.get("/scanner-download", (req, res) => {
  * src URL — the classic hosted install. When opts is provided, both values
  * are baked in as constants so the file can be served from the user's own
  * domain (self-hosted install).
+ *
+ * LICENSE NOTE: the SCANNER_SCRIPT below is MIT licensed (see
+ * licenses/MIT.txt and LICENSING.md), unlike the rest of this repository
+ * (AGPL-3.0-only). Keep the MIT header comment as the first line of the
+ * served script.
  */
 function buildScannerScript(opts?: { key: string; apiOrigin: string }): string {
   const bootstrap = opts
@@ -509,7 +514,7 @@ function buildScannerScript(opts?: { key: string; apiOrigin: string }): string {
   return SCANNER_SCRIPT.replace("/*__BOOTSTRAP__*/", bootstrap);
 }
 
-const SCANNER_SCRIPT = /* javascript */ `
+const SCANNER_SCRIPT = /* javascript */ `/*! get embed script | MIT License | Copyright (c) 2026 Troy Evans | https://github.com/simplenow320/get-platform/blob/main/licenses/MIT.txt */
 (function () {
   /*__BOOTSTRAP__*/
   var SNAPSHOT_URL = origin + '/api/public/content/snapshot';
