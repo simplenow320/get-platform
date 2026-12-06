@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutGrid, FolderOpen, CreditCard, LogOut, Menu, Settings, BookOpen } from "lucide-react";
+import { LayoutGrid, FolderOpen, CreditCard, LogOut, Menu, Settings, BookOpen, Shield } from "lucide-react";
+import { useIsAdmin } from "@/pages/app/admin";
 import { useBillingStatus } from "@/hooks/use-billing";
 import { useLogout } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -28,14 +29,22 @@ const footerNavItems = [
   { icon: Settings, label: "Settings", href: "/app/settings" },
 ];
 
+const adminNavItem = { icon: Shield, label: "Admin", href: "/app/admin" };
+
 function useNavItems() {
   const { data } = useBillingStatus();
+  const isAdmin = useIsAdmin();
   const showBilling = !!data?.billingEnabled && !data.isClientOnly;
-  return [...navItems, ...(showBilling ? [billingNavItem] : []), ...footerNavItems];
+  return [
+    ...navItems,
+    ...(showBilling ? [billingNavItem] : []),
+    ...footerNavItems,
+    ...(isAdmin ? [adminNavItem] : []),
+  ];
 }
 
 function currentSectionLabel(location: string) {
-  const item = [...navItems, billingNavItem, ...footerNavItems].find(
+  const item = [...navItems, billingNavItem, ...footerNavItems, adminNavItem].find(
     (n) => location === n.href || location.startsWith(n.href + "/")
   );
   return item?.label ?? "";

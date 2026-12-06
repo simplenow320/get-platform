@@ -16,6 +16,7 @@ import mcpRouter from "./mcp";
 import storageRouter from "./storage";
 import billingRouter from "./billing";
 import accountRouter from "./account";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
@@ -28,6 +29,7 @@ router.use("/mcp", mcpRouter);
 router.use("/invites", inviteAcceptRouter);
 router.use("/billing", billingRouter);
 router.use("/account", accountRouter);
+router.use("/admin", adminRouter);
 router.use("/projects", projectsRouter);
 router.use("/projects/:projectId/content", contentRouter);
 router.use("/projects/:projectId/invites", invitesRouter);
