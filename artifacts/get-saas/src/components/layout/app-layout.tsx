@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutGrid, FolderOpen, CreditCard, LogOut, Menu } from "lucide-react";
+import { LayoutGrid, FolderOpen, CreditCard, LogOut, Menu, Settings, BookOpen } from "lucide-react";
 import { useBillingStatus } from "@/hooks/use-billing";
 import { useLogout } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -19,19 +19,23 @@ const navItems = [
   { icon: FolderOpen, label: "Projects", href: "/app/projects" },
 ];
 
-// Shown only when the server has billing turned on (the hosted service), and
-// only to builders. Invited clients own no projects and never pay, so they
-// don't see it.
+// Plan & billing shows for every builder when billing is on (the hosted
+// service), including brand-new accounts with 0 sites. Invited clients own
+// no sites and never pay, so the server flags them and they don't see it.
 const billingNavItem = { icon: CreditCard, label: "Plan & billing", href: "/app/billing" };
+const footerNavItems = [
+  { icon: BookOpen, label: "How it works", href: "/app/help" },
+  { icon: Settings, label: "Settings", href: "/app/settings" },
+];
 
 function useNavItems() {
   const { data } = useBillingStatus();
-  const isBuilder = !!data && (data.projectsUsed > 0 || data.plan === "pro" || data.canManage);
-  return data?.billingEnabled && isBuilder ? [...navItems, billingNavItem] : navItems;
+  const showBilling = !!data?.billingEnabled && !data.isClientOnly;
+  return [...navItems, ...(showBilling ? [billingNavItem] : []), ...footerNavItems];
 }
 
 function currentSectionLabel(location: string) {
-  const item = [...navItems, billingNavItem].find(
+  const item = [...navItems, billingNavItem, ...footerNavItems].find(
     (n) => location === n.href || location.startsWith(n.href + "/")
   );
   return item?.label ?? "";

@@ -87,6 +87,6 @@ jobs:
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:8080/api/healthz && break || sleep 1; done
       - name: Billing and embed script end-to-end
         working-directory: artifacts/api-server
-        run: node test/billing-e2e.mjs http://127.0.0.1:8080 whsec_test
+        run: node test/billing-e2e.mjs http://127.0.0.1:8080 whsec_test && node test/account-e2e.mjs http://127.0.0.1:8080
       - if: failure()
         run: cat /tmp/api.log

@@ -4,6 +4,8 @@ const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 export interface BillingStatus {
   billingEnabled: boolean;
+  /** Invited client with no sites of their own: hide billing. */
+  isClientOnly?: boolean;
   plan: "free" | "pro";
   projectLimit: number | null;
   projectsUsed: number;

@@ -113,9 +113,14 @@ export default function Dashboard() {
               title="No projects yet"
               description="Create your first project to start giving clients safe editing access."
               action={
-                <Link href="/app/projects">
-                  <PrimaryButton>Create project</PrimaryButton>
-                </Link>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+                  <Link href="/app/projects">
+                    <PrimaryButton>Create project</PrimaryButton>
+                  </Link>
+                  <Link href="/app/help" style={{ fontSize: 13, color: tone[600], fontWeight: 500 }}>
+                    New here? See how it works
+                  </Link>
+                </div>
               }
             />
           ) : (
