@@ -15,6 +15,7 @@ import publicContentRouter from "./public-content";
 import mcpRouter from "./mcp";
 import storageRouter from "./storage";
 import billingRouter from "./billing";
+import accountRouter from "./account";
 
 const router: IRouter = Router();
 
@@ -26,6 +27,7 @@ router.use("/public", publicContentRouter);
 router.use("/mcp", mcpRouter);
 router.use("/invites", inviteAcceptRouter);
 router.use("/billing", billingRouter);
+router.use("/account", accountRouter);
 router.use("/projects", projectsRouter);
 router.use("/projects/:projectId/content", contentRouter);
 router.use("/projects/:projectId/invites", invitesRouter);

@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from "express";
-import { db, billingAccountsTable, stripeEventsTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { db, billingAccountsTable, stripeEventsTable, projectUsersTable } from "@workspace/db";
+import { and, eq, ne } from "drizzle-orm";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
 import { buildAppUrl } from "../lib/origin";
 import { logger } from "../lib/logger";
@@ -40,8 +40,20 @@ router.get("/status", requireAuth, async (req: AuthRequest, res) => {
     billingEnabled() ? getBillingAccount(userId) : Promise.resolve(undefined),
     getProPriceDisplay(),
   ]);
+  // Invited clients own no sites and only belong to other people's projects.
+  // They never pay, so the app hides billing from them.
+  let isClientOnly = false;
+  if (projectsUsed === 0) {
+    const [membership] = await db
+      .select({ id: projectUsersTable.id })
+      .from(projectUsersTable)
+      .where(and(eq(projectUsersTable.userId, userId), ne(projectUsersTable.role, "owner")))
+      .limit(1);
+    isClientOnly = Boolean(membership) && !account?.stripeCustomerId;
+  }
   res.json({
     billingEnabled: ent.billingEnabled,
+    isClientOnly,
     plan: ent.plan,
     projectLimit: ent.projectLimit,
     projectsUsed,
