@@ -3,7 +3,7 @@ import { db, contentFieldsTable, draftsTable, contentSnapshotsTable, projectsTab
 import { eq, and } from "drizzle-orm";
 import { requireAuth, requireProjectAccess, AuthRequest } from "../middlewares/auth";
 import { CreateContentFieldBody, UpdateContentFieldBody } from "@workspace/api-zod";
-import { sanitizeContent, sanitizeRichContent } from "../lib/sanitize";
+import { sanitizeForFieldType } from "../lib/sanitize";
 import { logAudit } from "../lib/audit";
 import { FieldLabel, ContentValue, SelectorString, parseIdParam } from "../lib/validation";
 import { publishContentUpdate } from "../lib/content-events";
@@ -15,7 +15,7 @@ const FIELD_TYPES = ["text", "richtext", "image", "url", "number", "boolean"] as
 
 /** Pick the right sanitizer based on field type — richtext keeps safe HTML tags. */
 function sanitizeForType(value: string, type: string): string {
-  return type === "richtext" ? sanitizeRichContent(value) : sanitizeContent(value);
+  return sanitizeForFieldType(value, type);
 }
 
 const StrictCreateField = z.object({

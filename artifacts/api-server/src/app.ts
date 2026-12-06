@@ -155,6 +155,13 @@ app.use((req, res, next) => {
   return next();
 });
 
+// Stripe webhooks are verified against the exact raw bytes, so this route
+// must get the unparsed body. It runs before express.json(), which then skips
+// the already-read body. Stripe sends no Origin header and no session cookie,
+// so the CSRF Origin gate above lets it through; the signature check in
+// routes/billing.ts is what authenticates it.
+app.use("/api/billing/webhook", express.raw({ type: "*/*", limit: "1mb" }));
+
 // Request size limits — protect against large payload attacks
 app.use(express.json({ limit: "256kb" }));
 app.use(express.urlencoded({ extended: true, limit: "256kb" }));

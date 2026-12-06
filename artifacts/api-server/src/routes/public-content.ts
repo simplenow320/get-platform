@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db, contentFieldsTable, contentSnapshotsTable, projectsTable } from "@workspace/db";
 import { eq, sql } from "drizzle-orm";
 import { requireProjectKey, type ProjectKeyRequest } from "../middlewares/project-key-auth";
-import { sanitizeContent, sanitizeRichContent } from "../lib/sanitize";
+import { sanitizeContent, sanitizeForFieldType } from "../lib/sanitize";
 import { subscribeContentUpdates } from "../lib/content-events";
 
 const router: IRouter = Router();
@@ -34,7 +34,7 @@ const MAX_PAGE_URL_LEN = 2048;
 /** Choose the right sanitizer for a given field type — richtext keeps a safe
  *  HTML allowlist; everything else gets stripped to plain text. */
 function sanitizeForType(value: string, type: string): string {
-  return type === "richtext" ? sanitizeRichContent(value) : sanitizeContent(value);
+  return sanitizeForFieldType(value, type);
 }
 
 /** Strip a caller-supplied page URL down to scheme://host[:port]/path — drops
@@ -497,6 +497,11 @@ router.get("/scanner-download", (req, res) => {
  * src URL — the classic hosted install. When opts is provided, both values
  * are baked in as constants so the file can be served from the user's own
  * domain (self-hosted install).
+ *
+ * LICENSE NOTE: the SCANNER_SCRIPT below is MIT licensed (see
+ * licenses/MIT.txt and LICENSING.md), unlike the rest of this repository
+ * (AGPL-3.0-only). Keep the MIT header comment as the first line of the
+ * served script.
  */
 function buildScannerScript(opts?: { key: string; apiOrigin: string }): string {
   const bootstrap = opts
@@ -509,7 +514,7 @@ function buildScannerScript(opts?: { key: string; apiOrigin: string }): string {
   return SCANNER_SCRIPT.replace("/*__BOOTSTRAP__*/", bootstrap);
 }
 
-const SCANNER_SCRIPT = /* javascript */ `
+const SCANNER_SCRIPT = /* javascript */ `/*! get embed script | MIT License | Copyright (c) 2026 Troy Evans | https://github.com/simplenow320/get-platform/blob/main/licenses/MIT.txt */
 (function () {
   /*__BOOTSTRAP__*/
   var SNAPSHOT_URL = origin + '/api/public/content/snapshot';
@@ -588,7 +593,21 @@ const SCANNER_SCRIPT = /* javascript */ `
   // Apply a single content value to a DOM element, type-aware.
   // Shared by the tagged-element path and the heuristic-fallback path so both
   // use identical injection logic.
+  // Defense in depth: the server already rejects unsafe URLs, but never put
+  // a javascript:/data:/vbscript: URL on the host page even if one slips by.
+  function safeUrl(value) {
+    var v = String(value == null ? '' : value).trim();
+    if (/[\\u0000-\\u001f\\u007f]/.test(v)) return '';
+    var m = /^([a-z][a-z0-9+.-]*):/i.exec(v);
+    if (!m) return v;
+    var p = m[1].toLowerCase();
+    return (p === 'http' || p === 'https' || p === 'mailto' || p === 'tel') ? v : '';
+  }
   function applyToEl(el, type, value) {
+    if (type === 'image' || type === 'url') {
+      value = safeUrl(value);
+      if (!value) return;
+    }
     if (type === 'image') {
       if (el.tagName === 'IMG') {
         el.src = value;

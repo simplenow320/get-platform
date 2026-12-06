@@ -48,3 +48,40 @@ export function sanitizeRichContent(input: string | undefined | null): string {
     },
   });
 }
+
+/**
+ * Link and image values end up in `href` / `src` / `background-image` on the
+ * builder's live site (see the embed script). Stripping tags is not enough:
+ * `javascript:alert(1)` has no tags. Only allow web URLs, mail/phone links,
+ * and same-site relative paths. Anything else is stored as "".
+ */
+const SAFE_LINK_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
+const SAFE_IMAGE_PROTOCOLS = new Set(["http:", "https:"]);
+
+export function sanitizeUrl(input: string | undefined | null, kind: "link" | "image" = "link"): string {
+  const cleaned = sanitizeContent(input).trim();
+  if (!cleaned) return "";
+  // Control characters and whitespace inside a scheme are a classic bypass
+  // ("java\tscript:"), so reject them outright.
+  if (/[\u0000-\u001f\u007f]/.test(cleaned)) return "";
+  // Relative URLs: "/path", "./x", "../x", "#anchor", "?q=1". Not "//host".
+  if (/^(\/(?!\/)|\.{1,2}\/|#|\?)/.test(cleaned)) return cleaned;
+  let parsed: URL;
+  try {
+    parsed = new URL(cleaned);
+  } catch {
+    // Bare host like "example.com/page": treat as https.
+    if (/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(cleaned)) return `https://${cleaned}`;
+    return "";
+  }
+  const allowed = kind === "image" ? SAFE_IMAGE_PROTOCOLS : SAFE_LINK_PROTOCOLS;
+  return allowed.has(parsed.protocol) ? cleaned : "";
+}
+
+/** One place that picks the right sanitizer for a content field type. */
+export function sanitizeForFieldType(value: string, type: string): string {
+  if (type === "richtext") return sanitizeRichContent(value);
+  if (type === "url") return sanitizeUrl(value, "link");
+  if (type === "image") return sanitizeUrl(value, "image");
+  return sanitizeContent(value);
+}

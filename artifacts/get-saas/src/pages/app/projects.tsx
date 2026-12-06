@@ -50,6 +50,18 @@ export default function Projects() {
           setLocation(`/app/setup/${project.id}`);
         },
         onError: (error) => {
+          // 402 = free plan site limit reached on the hosted service.
+          const status = (error as { status?: number }).status;
+          if (status === 402) {
+            setIsDialogOpen(false);
+            const data = (error as { data?: { error?: string } }).data;
+            toast({
+              title: "Upgrade to add another site",
+              description: data?.error ?? "Your free plan is full.",
+            });
+            setLocation("/app/billing");
+            return;
+          }
           toast({
             variant: "destructive",
             title: "Failed to create project",

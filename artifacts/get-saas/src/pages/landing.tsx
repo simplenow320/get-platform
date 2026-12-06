@@ -395,7 +395,15 @@ export default function LandingPage() {
           color: tone[400],
         }}
       >
-        © {new Date().getFullYear()}
+        © {new Date().getFullYear()} Troy Evans ·{" "}
+        <a
+          href="https://github.com/simplenow320/get-platform"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ color: "inherit", textDecoration: "underline" }}
+        >
+          Open source on GitHub
+        </a>
       </footer>
     </div>
   );
