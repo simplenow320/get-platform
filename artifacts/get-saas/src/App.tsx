@@ -18,6 +18,7 @@ import ClientEditor from "@/pages/app/editor";
 import Billing from "@/pages/app/billing";
 import Settings from "@/pages/app/settings";
 import Help from "@/pages/app/help";
+import Admin from "@/pages/app/admin";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -53,6 +54,9 @@ function AppRoutes() {
       </Route>
       <Route path="/app/help">
         <RequireAuth><Help /></RequireAuth>
+      </Route>
+      <Route path="/app/admin">
+        <RequireAuth><Admin /></RequireAuth>
       </Route>
       <Route path="/app/editor/:projectId">
         <RequireAuth><ClientEditor /></RequireAuth>

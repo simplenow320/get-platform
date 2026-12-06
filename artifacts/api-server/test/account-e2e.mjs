@@ -64,6 +64,31 @@ check("old password no longer works", r.status === 401 || r.status === 400);
 r = await c("POST", "/api/auth/login", { email, password: PW2 });
 check("new password works", r.status === 200);
 
+
+// ── Admin comp tools (ADMIN_EMAILS must include admin-e2e@example.com) ──────
+const adm = client();
+r = await adm("POST", "/api/auth/signup", { email: "admin-e2e@example.com", password: PW1, name: "Admin" });
+if (r.status >= 400) r = await adm("POST", "/api/auth/login", { email: "admin-e2e@example.com", password: PW1 });
+check("admin signs in", r.status === 200 || r.status === 201, JSON.stringify(r.json));
+r = await adm("GET", "/api/admin/me");
+check("admin flagged", r.json?.admin === true, JSON.stringify(r.json));
+r = await a("GET", "/api/admin/me");
+check("normal user not admin", r.json?.admin === false);
+r = await a("GET", "/api/admin/users");
+check("normal user blocked from admin list", r.status === 404);
+r = await adm("GET", `/api/admin/users?q=${encodeURIComponent(email)}`);
+const target = r.json?.[0];
+check("admin finds user", r.status === 200 && target?.email === email && target.comped === false, JSON.stringify(r.json));
+r = await a("POST", `/api/admin/users/${target.id}/comp`, { comped: true });
+check("normal user cannot comp", r.status === 404);
+r = await adm("POST", `/api/admin/users/${target.id}/comp`, { comped: true });
+check("admin comps user", r.status === 200);
+r = await a("GET", "/api/billing/status");
+check("comped user is pro, unlimited", r.json?.plan === "pro" && r.json?.projectLimit === null && r.json?.comped === true, JSON.stringify(r.json));
+r = await adm("POST", `/api/admin/users/${target.id}/comp`, { comped: false });
+r = await a("GET", "/api/billing/status");
+check("uncomp returns to free", r.json?.plan === "free" && r.json?.comped === false, JSON.stringify(r.json));
+
 const anon = client();
 r = await anon("GET", "/api/account");
 check("account requires login", r.status === 401);
